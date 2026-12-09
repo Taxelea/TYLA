@@ -5,6 +5,7 @@ import 'package:sqflite/sqflite.dart';
 import 'package:timezone/timezone.dart' as tz;
 import 'package:uuid/uuid.dart';
 import 'domain.dart';
+import 'story.dart';
 
 typedef Json = Map<String, dynamic>;
 Json object(dynamic value) => Map<String,dynamic>.from(value as Map);
@@ -53,7 +54,7 @@ class Api {
   String _subject(String name){for(final s in _rows('subjects')){if('${s['name']}'.toLowerCase()==name.toLowerCase())return s['id'] as String;}final id=_id();_map('subjects')[id]={'id':id,'name':name};return id;}
   static List<Json> presetBlocks(){const weekdays=[['Mathematics','Maths lecture','LECTURE','08:00','10:00',0],['GK/GS','GK/GS lecture','LECTURE','10:30','12:30',0],['English','English lecture','LECTURE','13:00','14:00',0],['Mathematics','Maths PYQs and practice','PRACTICE','15:00','16:30',50],['GK/GS','GK/GS MCQs and recall','PRACTICE','16:45','17:45',40],['English','English PYQs and practice','PRACTICE','18:00','18:45',30],['Reasoning','Reasoning timed practice','PRACTICE','19:00','20:00',40],['Revision','Error log and revision','REVISION','20:30','21:00',0]];const sunday=[['Mock Tests','Timed mock / sectional test','MOCK','08:00','09:00',0],['Mock Tests','Mock analysis and error log','ANALYSIS','09:30','11:00',0],['Revision','Weekly revision and next-week planning','REVISION','16:00','17:00',0]];return [for(int day=1;day<=7;day++)for(final r in day==7?sunday:weekdays){'weekday':day,'subject':r[0],'title':r[1],'activityType':r[2],'startTime':r[3],'endTime':r[4],'targetQuestions':r[5]}];}
   Json _daily(String date){final a=_between('activities','activityDate',date,date),s=_occurrences(date,date);return {'questionsAttempted':_sum(a,'questionsAttempted'),'loggedMinutes':_sum(a,'durationMinutes'),'plannedMinutes':s.fold<int>(0,(n,r)=>n+_minutes(r['slot']['endTime'])-_minutes(r['slot']['startTime'])),'plannedQuestions':s.fold<int>(0,(n,r)=>n+(r['slot']['targetQuestions'] as int)),'plannedSlots':s.length,'completedSlots':s.where((r)=>r['status']=='COMPLETED').length,'goal':_map('goals')[date]};}
-  Json _contributions(String metric,String from,String to){
+  Json _contributions(String metric,String from,String to,{bool lifetime=false}){
     final totals=<String,Json>{};Json at(String d)=>totals.putIfAbsent(d,()=>{'date':d,'questionsAttempted':0,'manualMinutes':0,'focusMillis':0,'mocksCompleted':0});
     for(final a in _rows('activities')){final d=a['activityDate'] as String;if(d.compareTo(to)>0)continue;final t=at(d);t['questionsAttempted']+=_num(a,'questionsAttempted');t['manualMinutes']+=_num(a,'durationMinutes');}
     for(final m in _rows('mocks')){final d=m['testDate'] as String;if(d.compareTo(to)<=0)at(d)['mocksCompleted']+=1;}
@@ -64,12 +65,19 @@ class Api {
     if(start!=null)allocate(start,end);
     int level(Json t){final q=_num(t,'questionsAttempted'),f=_num(t,'focusMillis'),m=math.min(4,_num(t,'mocksCompleted'));final ql=q==0?0:q<25?1:q<50?2:q<100?3:4,fl=f<60000?0:f<3600000?1:f<10800000?2:f<21600000?3:4;return switch(metric){'QUESTIONS'=>ql,'FOCUS'=>fl,'MOCKS'=>m,_=>math.max(m,math.max(ql,fl))};}
     int run=0,best=0;String? last;final keys=totals.keys.toList()..sort();for(final d in keys){if(level(totals[d]!)==0)continue;run=last!=null&&dateKey(shiftDay(DateTime.parse(last),1))==d?run+1:1;best=math.max(best,run);last=d;}final yesterday=dateKey(shiftDay(DateTime.parse(to),-1));final current=last==to||(to==_today&&last==yesterday)?run:0;
+    if(lifetime)return {'days':[for(final d in keys) {...totals[d]!, 'level':level(totals[d]!)}],'streak':{'current':current,'longest':best}};
     final days=<Json>[];for(var d=DateTime.parse(from);dateKey(d).compareTo(to)<=0;d=shiftDay(d,1)){final t=at(dateKey(d));days.add({...t,'level':level(t),'active':level(t)>0});}return {'days':days,'streak':{'current':current,'longest':best,'lastActiveDate':last},'activeDays':days.where((d)=>d['active']==true).length};
   }
   Json _score(Iterable<Json> sections){final s=sections.toList();final correct=_sum(s,'correct'),wrong=_sum(s,'incorrect'),q=_sum(s,'questions');final score=s.fold<int>(0,(n,r)=>n+_num(r,'correct')*_num(r,'correctMarkCents')-_num(r,'incorrect')*_num(r,'wrongPenaltyCents'));final max=s.fold<int>(0,(n,r)=>n+_num(r,'questions')*_num(r,'correctMarkCents'));return {'marksCents':score,'maximumCents':max,'correct':correct,'incorrect':wrong,'attempted':correct+wrong,'unattempted':q-correct-wrong,'accuracy':correct+wrong==0?null:correct*100/(correct+wrong),'percentage':max==0?null:score*100/max};}
   Json _mock(Json r){final sections=objects(r['sections']);return {'header':{...r}..remove('sections'),'sections':sections,'result':{'main':_score(sections.where((s)=>s['qualifying']!=true)),'qualifying':_score(sections.where((s)=>s['qualifying']==true))}};}
   Json _analytics(List<Json> records){records.sort((a,b){final c='${a['testDate']}'.compareTo('${b['testDate']}');return c!=0?c:'${a['id']}'.compareTo('${b['id']}');});final sections=records.expand((r)=>objects(r['sections'])).toList();final names=sections.map((s)=>s['subject'] as String).toSet();final stats={for(final n in names)n:_score(sections.where((s)=>s['subject']==n))};final ranked=stats.entries.where((e)=>e.key!='COMPUTER'&&e.value['accuracy']!=null).toList()..sort((a,b)=>(a.value['accuracy'] as num).compareTo(b.value['accuracy'] as num));return {'mockCount':records.length,'aggregate':_score(sections.where((s)=>s['qualifying']!=true)),'subjects':stats,'weakestSubject':ranked.isEmpty?null:ranked.first.key,'trend':[for(final r in records){'date':r['testDate'],..._score(objects(r['sections']).where((s)=>s['qualifying']!=true))}]};}
   dynamic _dispatch(String method,Uri uri,Json b){final p=uri.pathSegments,q=uri.queryParameters;final from=q['from']??dateKey(shiftDay(DateTime.parse(_today),-364)),to=q['to']??_today;final path=uri.path;final get=method=='GET';
+    if(path=='/story') {
+      final c=_contributions('COMBINED',_today,_today,lifetime:true), marks=<String,int>{};
+      for(final entry in _map('completions').entries){if(entry.value!='COMPLETED')continue;final sep=entry.key.lastIndexOf(':');if(sep<0)continue;final day=entry.key.substring(sep+1),slot=entry.key.substring(0,sep);if(day.compareTo(_today)>0||!_slots(day).any((r)=>r['id']==slot))continue;marks.update(day,(n)=>n+1,ifAbsent:()=>1);}
+      return storyProgress(days:objects(c['days']),completions:marks,mocks:_rows('mocks'),daily:_daily(_today),today:_today,longest:c['streak']['longest'] as int,current:c['streak']['current'] as int,reviewed:_rows('mistakes').where((m)=>m['reviewed']==true).length);
+    }
+    if(path=='/story/settings'){if(get)return {'motion':true,'light':false,...(_data['storySettings'] is Map?object(_data['storySettings']):<String,dynamic>{})};_require(b['motion'] is bool&&b['light'] is bool,'Invalid story settings');return _data['storySettings']={'motion':b['motion'],'light':b['light']};}
     if(path=='/users/me')return _data['profile'];
     if(path=='/subjects'){if(get)return _rows('subjects');final name='${b['name']??''}'.trim();_require(name.isNotEmpty,'Enter a subject');final id=_subject(name);return _map('subjects')[id];}
     if(path=='/timetable/presets/ssc-cgl-aso-mea')return {'blocks':presetBlocks()};

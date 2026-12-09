@@ -36,7 +36,7 @@ class MainActivity : Activity() {
         super.onCreate(savedInstanceState)
         if (prefs.getBoolean("running", false) && FocusService.current == null) prefs.edit().putBoolean("running",false).putBoolean("lost",true).apply()
         if (!running() && savedInstanceState == null) ManagedLock.release(this)
-        body = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(24,30,24,30); setBackgroundColor(Color.rgb(12,16,22)) }
+        body = LinearLayout(this).apply { orientation=LinearLayout.VERTICAL; setPadding(24,30,24,30); setBackgroundColor(Color.rgb(16,12,28)) }
         setContentView(ScrollView(this).apply { addView(body) })
         text("TAXELEA.", 28, true); text("STUDY WORKSPACE  /  STRICT FOCUS",12,true)
         timer = text("00:00:00",42,true).apply { gravity=Gravity.CENTER }

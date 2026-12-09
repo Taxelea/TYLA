@@ -1,7 +1,7 @@
 name: taxelea_mobile
 description: TAXELEA SSC CGL study workspace.
 publish_to: none
-version: 2.0.0+20
+version: 3.0.0+30
 environment:
   sdk: '>=3.4.0 <4.0.0'
 dependencies:
@@ -18,3 +18,4 @@ flutter:
   uses-material-design: true
   assets:
     - assets/images/logo.png
+    - assets/story/
