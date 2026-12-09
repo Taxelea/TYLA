@@ -1,0 +1,93 @@
+import 'dart:async';
+import 'dart:convert';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_secure_storage/flutter_secure_storage.dart';
+import 'package:http/http.dart' as http;
+
+typedef Json = Map<String, dynamic>;
+Json object(dynamic value) => Map<String, dynamic>.from(value as Map);
+List<Json> objects(dynamic value) => (value as List).map(object).toList();
+class ApiError implements Exception {
+  final int status;
+  final String message;
+  ApiError(this.status, this.message);
+  @override String toString() => message;
+}
+class Api {
+  Api({http.Client? client, FlutterSecureStorage? storage, String? base})
+      : client = client ?? http.Client(), storage = storage ?? const FlutterSecureStorage(),
+        base = (base ?? const String.fromEnvironment('API_BASE', defaultValue: 'http://10.0.2.2:8080/api/v1')).replaceFirst(RegExp(r'/$'), '') {
+    final uri = Uri.parse(this.base);
+    if (!uri.hasAuthority || uri.host.isEmpty || uri.userInfo.isNotEmpty || uri.hasQuery || uri.hasFragment || uri.path != '/api/v1' || (uri.scheme != 'https' && !(kDebugMode && uri.scheme == 'http'))) {
+      throw ArgumentError('Use an HTTPS API_BASE outside debug builds.');
+    }
+  }
+  final http.Client client;
+  final FlutterSecureStorage storage;
+  final String base;
+  String? _access, _refresh;
+  Future<void>? _refreshing;
+  bool get signedIn => _access != null;
+  String get _key => 'refresh:$base';
+  Future<dynamic> _send(String method, String path, {Json? body, String? token}) async {
+    final req = http.Request(method, Uri.parse('$base$path'));
+    req.followRedirects = false;
+    req.headers['Accept'] = 'application/json';
+    if (token != null) req.headers['Authorization'] = 'Bearer $token';
+    if (body != null) { req.headers['Content-Type'] = 'application/json'; req.body = jsonEncode(body); }
+    final res = await client.send(req).then(http.Response.fromStream).timeout(const Duration(seconds: 20));
+    dynamic parsed;
+    if (res.body.isNotEmpty) { try { parsed = jsonDecode(res.body); } catch (_) {} }
+    if (res.statusCode < 200 || res.statusCode >= 300) {
+      final message = parsed is Map ? (parsed['detail'] ?? parsed['message'] ?? parsed['error']) : null;
+      throw ApiError(res.statusCode, '${res.statusCode}: ${message ?? 'Request failed'}');
+    }
+    if (res.body.isNotEmpty && parsed == null) throw ApiError(502, 'Invalid server response');
+    return parsed;
+  }
+  Future<void> _tokens(dynamic raw) async {
+    final data = object(raw);
+    final refresh = data['refreshToken'] as String;
+    final access = data['accessToken'] as String;
+    await storage.write(key: _key, value: refresh);
+    _refresh = refresh; _access = access;
+  }
+  Future<void> authenticate(String email, String password, {String? name}) async {
+    final body = <String,dynamic>{'email': email, 'password': password};
+    if (name != null) body.addAll({'displayName': name, 'timezone':'Asia/Kolkata'});
+    await _tokens(await _send('POST', name == null ? '/auth/login' : '/auth/register', body: body));
+  }
+  Future<bool> restore() async {
+    _refresh = await storage.read(key: _key);
+    if (_refresh == null) return false;
+    try { await _renew(); return true; }
+    on ApiError catch (e) { if (e.status == 400 || e.status == 401 || e.status == 403) { await clear(); return false; } rethrow; }
+  }
+  Future<void> _renew() async {
+    final existing = _refreshing;
+    if (existing != null) return existing;
+    final token = _refresh;
+    if (token == null) throw ApiError(401,'Sign in again');
+    final work = () async { await _tokens(await _send('POST','/auth/refresh',body:{'refreshToken':token})); }();
+    _refreshing = work;
+    try { await work; } finally { _refreshing = null; }
+  }
+  Future<dynamic> call(String method, String path, {Json? body}) async {
+    final token = _access;
+    if (token == null) throw ApiError(401,'Sign in again');
+    try { return await _send(method,path,body:body,token:token); }
+    on ApiError catch(e) {
+      if (e.status != 401) rethrow;
+      if (_access == token) await _renew();
+      return _send(method,path,body:body,token:_access);
+    }
+  }
+  Future<dynamic> get(String path) => call('GET',path);
+  Future<void> clear() async { _access = null; _refresh = null; await storage.delete(key:_key); }
+  Future<void> logout() async {
+    if (_refreshing != null) await _refreshing;
+    final token = _refresh;
+    try { if (token != null) await _send('POST','/auth/logout',body:{'refreshToken':token}); }
+    finally { await clear(); }
+  }
+}

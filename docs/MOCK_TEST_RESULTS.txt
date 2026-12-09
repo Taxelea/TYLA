@@ -1,0 +1,35 @@
+PASS tier I score
+PASS tier I max
+PASS attempted
+PASS unattempted
+PASS correct
+PASS incorrect
+PASS negative marking
+PASS weighted accuracy
+PASS score percentage
+PASS no qualifying section tier I
+PASS tier II merit max
+PASS computer max
+PASS tier II merit score
+PASS computer score separate
+PASS computer attempts excluded
+PASS five tier II sections
+PASS unattempted accuracy unknown
+PASS zero score
+PASS negative scores retained
+PASS custom hundredths exact
+PASS custom max
+PASS excess attempts rejected
+PASS negative counts rejected
+PASS zero positive marks rejected
+PASS negative penalty rejected
+PASS duplicate sections rejected
+PASS missing preset section rejected
+PASS wrong preset rejected
+PASS empty test rejected
+PASS qualifying only rejected
+PASS aggregate correct
+PASS aggregate attempts
+PASS aggregate weighted accuracy
+PASS empty analytics no percentage
+34 mock checks passed

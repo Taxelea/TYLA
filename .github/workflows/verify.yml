@@ -1,0 +1,44 @@
+name: TAXELEA V2 offline APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['mobile/**','android/**','focus-core/**','scripts/**','.github/workflows/verify.yml']
+permissions:
+  contents: read
+concurrency:
+  group: taxelea-offline-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: '3.38.5'
+          cache: false
+      - uses: android-actions/setup-android@v3
+      - run: sdkmanager 'platforms;android-36' 'platforms;android-35' 'build-tools;35.0.0'
+      - run: bash scripts/bootstrap-mobile.sh
+      - name: Analyze Flutter
+        working-directory: mobile
+        run: flutter analyze --no-fatal-infos --no-fatal-warnings
+      - name: Test Flutter
+        working-directory: mobile
+        run: flutter test
+      - name: Build standalone APK (test-signed)
+        working-directory: mobile
+        run: flutter build apk --release
+      - uses: actions/upload-artifact@v4
+        with:
+          name: TAXELEA-V2-offline-APK
+          path: mobile/build/app/outputs/flutter-apk/app-release.apk
+          if-no-files-found: error
+          retention-days: 3

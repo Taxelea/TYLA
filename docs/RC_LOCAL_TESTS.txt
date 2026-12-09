@@ -1,0 +1,133 @@
+PASS starts at zero
+PASS allows TAXELEA
+PASS allows Discord
+PASS allows teacher app
+PASS allowlist snapshot is immutable from caller changes
+PASS duplicate start rejected
+PASS unauthorized app interrupts and preserves earned time
+PASS returning to Discord does not resume
+PASS manual restart uses a new ID and resets time
+PASS manual stop saves exact duration
+PASS terminal transition is idempotent
+PASS screen-off interrupt
+PASS permission-loss interrupt
+PASS negative clock delta never counts time
+PASS app times partition earned time
+PASS repeated foreground event does not double count
+PASS unauthorized app never earns time
+PASS stale events do not change foreground attribution
+PASS ledger terminal result is idempotent
+PASS zero duration yields empty breakdown
+20 tests passed
+PASS valid questions
+PASS unknown accuracy allowed
+PASS time-only activity
+PASS empty activity rejected
+PASS excess correct answers rejected
+PASS negative count rejected
+PASS negative correct rejected
+PASS duration beyond day rejected
+PASS same-date range
+PASS reversed range rejected
+PASS 31-day inclusive range
+PASS 32-day range rejected
+PASS weekly recurring occurrence
+PASS wrong weekday excluded
+PASS retired occurrence excluded
+PASS retirement date inclusive
+PASS before effective date excluded
+PASS same start/end rejected
+PASS overnight slot rejected
+PASS adjacent slots do not overlap
+PASS intersecting slots overlap
+PASS shared weekday in intersection
+PASS intersecting ranges without weekday
+PASS disjoint dates
+PASS weighted accuracy
+PASS no scored questions means unknown accuracy
+26 academic rule checks passed
+SSC CGL preset: 122 checks passed
+PASS 365-day calendar
+PASS empty days
+PASS empty current
+PASS empty longest
+PASS empty last date
+PASS yesterday grace
+PASS longest before gap
+PASS distinct active dates
+PASS question sum and future exclusion
+PASS manual minutes separate
+PASS manual-only does not qualify
+PASS question level 1
+PASS question level 2
+PASS question level 3
+PASS question level 4
+PASS missed yesterday breaks streak
+PASS today extends streak
+PASS overlap and duplicate union
+PASS before midnight
+PASS after midnight
+PASS focus streak
+PASS one-hour focus level
+PASS sub-minute excluded from streak
+PASS one minute qualifies
+PASS combined does not double-count dates
+PASS question filter ignores focus
+PASS focus filter ignores questions
+PASS clip at now
+PASS lifetime streak outside display range
+PASS historical date has no grace
+PASS window only totals
+PASS DST spring 23-hour day
+PASS DST fall 25-hour day
+PASS before deletion
+PASS after deletion recomputed
+PASS oversized range rejected
+PASS mock count excludes future
+PASS mock questions not added to practice
+PASS mock qualifies combined streak
+PASS daily mock count
+PASS combined mock intensity
+PASS mock-only metric
+PASS mock level capped
+PASS mock metric ignores practice
+44 contribution checks passed
+PASS tier I score
+PASS tier I max
+PASS attempted
+PASS unattempted
+PASS correct
+PASS incorrect
+PASS negative marking
+PASS weighted accuracy
+PASS score percentage
+PASS no qualifying section tier I
+PASS tier II merit max
+PASS computer max
+PASS tier II merit score
+PASS computer score separate
+PASS computer attempts excluded
+PASS five tier II sections
+PASS unattempted accuracy unknown
+PASS zero score
+PASS negative scores retained
+PASS custom hundredths exact
+PASS custom max
+PASS excess attempts rejected
+PASS negative counts rejected
+PASS zero positive marks rejected
+PASS negative penalty rejected
+PASS duplicate sections rejected
+PASS missing preset section rejected
+PASS wrong preset rejected
+PASS empty test rejected
+PASS qualifying only rejected
+PASS aggregate correct
+PASS aggregate attempts
+PASS aggregate weighted accuracy
+PASS empty analytics no percentage
+34 mock checks passed
+PASS: synthetic host overlay, launcher, permissions, source copy and debug-only HTTP checks (not an Android build)
+PASS: 9 release URL checks, XML parsing, shell syntax
+
+PASS: 5 YAML files parsed (syntax only; workflow/compose not executed)

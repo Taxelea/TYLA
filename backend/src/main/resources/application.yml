@@ -1,0 +1,15 @@
+server:
+  address: 127.0.0.1
+  port: 8080
+spring:
+  datasource:
+    url: ${DATABASE_URL:jdbc:postgresql://localhost:5432/taxelea}
+    username: ${DATABASE_USER:taxelea}
+    password: ${DATABASE_PASSWORD:taxelea_dev_only}
+  flyway:
+    enabled: true
+  jackson:
+    deserialization:
+      fail-on-unknown-properties: true
+taxelea:
+  jwt-secret: ${TAXELEA_JWT_SECRET}

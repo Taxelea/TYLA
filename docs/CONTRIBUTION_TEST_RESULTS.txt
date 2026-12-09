@@ -1,0 +1,45 @@
+PASS 365-day calendar
+PASS empty days
+PASS empty current
+PASS empty longest
+PASS empty last date
+PASS yesterday grace
+PASS longest before gap
+PASS distinct active dates
+PASS question sum and future exclusion
+PASS manual minutes separate
+PASS manual-only does not qualify
+PASS question level 1
+PASS question level 2
+PASS question level 3
+PASS question level 4
+PASS missed yesterday breaks streak
+PASS today extends streak
+PASS overlap and duplicate union
+PASS before midnight
+PASS after midnight
+PASS focus streak
+PASS one-hour focus level
+PASS sub-minute excluded from streak
+PASS one minute qualifies
+PASS combined does not double-count dates
+PASS question filter ignores focus
+PASS focus filter ignores questions
+PASS clip at now
+PASS lifetime streak outside display range
+PASS historical date has no grace
+PASS window only totals
+PASS DST spring 23-hour day
+PASS DST fall 25-hour day
+PASS before deletion
+PASS after deletion recomputed
+PASS oversized range rejected
+PASS mock count excludes future
+PASS mock questions not added to practice
+PASS mock qualifies combined streak
+PASS daily mock count
+PASS combined mock intensity
+PASS mock-only metric
+PASS mock level capped
+PASS mock metric ignores practice
+44 contribution checks passed

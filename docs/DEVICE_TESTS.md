@@ -1,0 +1,13 @@
+# Phase 1 device acceptance checklist (not yet executed)
+- [ ] Build Android debug APK and install on Android 10, 14 and 15 devices/emulators.
+- [ ] Grant/revoke usage access; deny permission and verify session cannot start.
+- [ ] Start, open Discord and Testbook (or any approved installed app), confirm timer continues.
+- [ ] Open a non-approved app, confirm timer stops; compare event and recorded duration.
+- [ ] Return to approved app; verify no auto-resume. Restart and verify fresh ID.
+- [ ] Screen off, app background, notification stop, process kill and OEM battery saver.
+- [ ] Try rapid switches and split screen; document detection gaps and avoid claiming reliable lock.
+- [ ] Change device clock while running; verify monitoring-gap stop.
+- [ ] Confirm history survives process restart and allowlist cannot be changed while running.
+- [ ] Run PostgreSQL migration and API tests: valid input, same-ID retry, conflict, invalid duration, invalid status, bounds.
+- [ ] Ensure API is only reachable on loopback in local mode; add authentication before network exposure.
+- [ ] Phase 3: authorized dedicated test device, emergency exit and device-owner removal/recovery plan before provisioning.

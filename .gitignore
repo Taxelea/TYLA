@@ -1,0 +1,15 @@
+.gradle/
+build/
+target/
+local.properties
+*.iml
+.idea/
+.env
+.dart_tool/
+.flutter-plugins*
+mobile/android/
+
+__pycache__/
+*.jks
+*.keystore
+key.properties

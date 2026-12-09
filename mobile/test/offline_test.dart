@@ -1,0 +1,17 @@
+import 'package:flutter_test/flutter_test.dart';
+import 'package:timezone/data/latest.dart' as tzdata;
+import 'package:taxelea_mobile/api.dart';
+import 'package:taxelea_mobile/domain.dart';
+import 'package:taxelea_mobile/reminders.dart';
+void main(){
+  late Api api;
+  setUp(()async{tzdata.initializeTimeZones();api=Api(memoryOnly:true,clock:()=>DateTime.utc(2026,12,9,12));await api.restore();});
+  test('offline workspace has a stable local profile and default subjects',()async{expect((await api.get('/users/me'))['id'],isNotEmpty);expect(objects(await api.get('/subjects')).length,6);});
+  test('preset 51 slots, Monday 585 minutes and 160 questions',()async{expect(Api.presetBlocks().length,51);await api.call('POST','/timetable/presets/ssc-cgl-aso-mea/apply',body:{'validFrom':'2026-12-07'});final d=await api.get('/academic/daily/2026-12-07');expect(d['plannedMinutes'],585);expect(d['plannedQuestions'],160);expect(d['plannedSlots'],8);expect((await api.get('/academic/daily/2026-12-13'))['plannedMinutes'],210);});
+  test('preset conflict rolls back entire mutation',()async{final p='/timetable/presets/ssc-cgl-aso-mea/apply';await api.call('POST',p);await expectLater(api.call('POST',p),throwsA(isA<ApiError>()));expect(objects(await api.get('/timetable?from=2026-12-09&to=2026-12-09')).length,8);});
+  test('activity upsert is idempotent; yesterday streak grace',()async{final id=objects(await api.get('/subjects')).first['id'];final b={'subjectId':id,'topic':'Algebra','activityDate':'2026-12-08','questionsAttempted':50,'durationMinutes':90,'correctAnswers':42};await api.call('PUT','/activities/a',body:b);await api.call('PUT','/activities/a',body:b);final d=await api.get('/contributions?metric=QUESTIONS');expect(d['streak']['current'],1);expect(d['days'][363]['questionsAttempted'],50);expect(d['days'].length,365);});
+  test('focus union splits at IST midnight',()async{final t=DateTime.utc(2026,12,8,18).millisecondsSinceEpoch;for(final a in [0,900000]){await api.call('POST','/focus/sessions',body:{'id':'$a','startedAtMs':t+a,'endedAtMs':t+a+3600000,'durationMs':3600000});}final d=await api.get('/contributions?metric=FOCUS');expect(d['days'][363]['focusMillis'],1800000);expect(d['days'][364]['focusMillis'],2700000);});
+  test('Tier II computer separate, mock counts not practice',()async{final s=mockSections('TIER_II');for(final r in s){r['correct']=r['questions'];}await api.call('PUT','/mocks/m',body:{'name':'Mock','testDate':'2026-12-09','preset':'TIER_II','durationMinutes':120,'sections':s});final m=await api.get('/mocks/m');expect(m['result']['main']['marksCents'],39000);expect(m['result']['qualifying']['marksCents'],6000);final d=await api.get('/contributions?metric=MOCKS');expect(d['days'][364]['mocksCompleted'],1);expect(d['days'][364]['questionsAttempted'],0);});
+  test('backup roundtrip preserves current profile',()async{final before=(await api.get('/users/me'))['id'];final backup=await api.exportBackup();await api.call('POST','/subjects',body:{'name':'Extra'});await api.importBackup(backup);expect(objects(await api.get('/subjects')).length,6);expect((await api.get('/users/me'))['id'],before);});
+  test('52 stable default reminders including Sunday and nightly check-in',(){final rows=defaultReminders(DateTime(2026,12,7));expect(rows.length,52);expect(rows.map((r)=>r['id']).toSet().length,52);expect(rows.first['time'],'07:45');expect(rows.last['time'],'21:30');expect(rows.where((r)=>r['type']=='MOCK').length,1);});
+}

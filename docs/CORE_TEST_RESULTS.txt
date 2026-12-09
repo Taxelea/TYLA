@@ -1,0 +1,21 @@
+PASS starts at zero
+PASS allows TAXELEA
+PASS allows Discord
+PASS allows teacher app
+PASS allowlist snapshot is immutable from caller changes
+PASS duplicate start rejected
+PASS unauthorized app interrupts and preserves earned time
+PASS returning to Discord does not resume
+PASS manual restart uses a new ID and resets time
+PASS manual stop saves exact duration
+PASS terminal transition is idempotent
+PASS screen-off interrupt
+PASS permission-loss interrupt
+PASS negative clock delta never counts time
+PASS app times partition earned time
+PASS repeated foreground event does not double count
+PASS unauthorized app never earns time
+PASS stale events do not change foreground attribution
+PASS ledger terminal result is idempotent
+PASS zero duration yields empty breakdown
+20 tests passed

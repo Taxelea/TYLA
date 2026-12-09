@@ -1,0 +1,50 @@
+services:
+  postgres:
+    image: postgres:16
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: taxelea
+      POSTGRES_USER: taxelea
+      POSTGRES_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}
+    volumes:
+      - db:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, 'pg_isready -U taxelea -d taxelea']
+      interval: 5s
+      timeout: 3s
+      retries: 20
+    networks: [private]
+  backend:
+    build: ../backend
+    restart: unless-stopped
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      DATABASE_URL: jdbc:postgresql://postgres:5432/taxelea
+      DATABASE_USER: taxelea
+      DATABASE_PASSWORD: ${DATABASE_PASSWORD:?Set DATABASE_PASSWORD}
+      TAXELEA_JWT_SECRET: ${TAXELEA_JWT_SECRET:?Set TAXELEA_JWT_SECRET}
+      SERVER_ERROR_INCLUDE_MESSAGE: never
+    depends_on:
+      postgres:
+        condition: service_healthy
+    networks: [private, edge]
+  proxy:
+    image: caddy:2
+    restart: unless-stopped
+    environment:
+      TAXELEA_DOMAIN: ${TAXELEA_DOMAIN:?Set your HTTPS domain}
+    ports: ['80:80','443:443','443:443/udp']
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    networks: [edge]
+    depends_on: [backend]
+networks:
+  private:
+    internal: true
+  edge:
+volumes:
+  db:
+  caddy_data:
+  caddy_config:

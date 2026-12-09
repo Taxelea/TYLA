@@ -1,0 +1,1 @@
+PASS: synthetic host overlay, launcher, permissions, source copy and debug-only HTTP checks (not an Android build)

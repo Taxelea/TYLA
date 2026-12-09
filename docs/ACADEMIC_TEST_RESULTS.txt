@@ -1,0 +1,27 @@
+PASS valid questions
+PASS unknown accuracy allowed
+PASS time-only activity
+PASS empty activity rejected
+PASS excess correct answers rejected
+PASS negative count rejected
+PASS negative correct rejected
+PASS duration beyond day rejected
+PASS same-date range
+PASS reversed range rejected
+PASS 31-day inclusive range
+PASS 32-day range rejected
+PASS weekly recurring occurrence
+PASS wrong weekday excluded
+PASS retired occurrence excluded
+PASS retirement date inclusive
+PASS before effective date excluded
+PASS same start/end rejected
+PASS overnight slot rejected
+PASS adjacent slots do not overlap
+PASS intersecting slots overlap
+PASS shared weekday in intersection
+PASS intersecting ranges without weekday
+PASS disjoint dates
+PASS weighted accuracy
+PASS no scored questions means unknown accuracy
+26 academic rule checks passed
