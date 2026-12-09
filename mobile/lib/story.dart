@@ -8,11 +8,58 @@ class StoryRank {
   const StoryRank(this.name,this.threshold,this.chapter,this.narrative,this.trial,this.voice);
 }
 const storyRanks = [
-  StoryRank('Acolyte',0,'I · The Silent Torii','In a forgotten valley, the Lantern Archive has gone dark. You enter its gates with an empty journal. A small fox spirit, Hikari, offers a pact: every honest lesson will light a lantern. The first gate opens only through your own effort.','Begin the journey: complete a study session, log questions or finish a timetable task.','Hikari: Even a tiny flame can guide a traveler.'),
-  StoryRank('Fox Cub',500,'II · The Ember Trail','The first lantern burns. Hikari leads you into a forest where the Mist of Distraction turns paths into circles. Your daily rituals mark the true route. A wrong turn is not defeat; return to the path and keep walking.','Reach 1,000 XP to restore the next lantern.','Hikari: Return to the trail, one deliberate step at a time.'),
-  StoryRank('Kitsune',1000,'III · The Mirror Library','Beyond the forest stands a library of mirrors. Each mistaken answer becomes a reflection you can study. The Archivist asks you to face your errors instead of hiding them. Knowledge, not luck, unlocks the doors.','Reach 1,500 XP; practice and review your mistakes.','The Archivist: A corrected mistake is a key, not a scar.'),
-  StoryRank('Shrine Guard',1500,'IV · The Trial of Bells','The great shrine bell has fallen silent. The Keeper challenges you with a trial of endurance: measured focus, careful practice and mock battles. Hikari stands beside you, but only your own decisions can ring the bell.','Reach 2,000 XP and complete the fifth gate.','The Keeper: Protect your attention as fiercely as your ambition.'),
-  StoryRank('Nine-Tails',2000,'V · The Dawn Archive','The five lanterns unite and the archive wakes. Hikari reveals the path beyond the shrine: your real examination. You have earned a new title, not the end of training. Each future dawn is another page in your legend.','Continue earning XP, complete daily quests and defeat weekly trials.','Hikari: The gates are open. Your journey continues.'),
+  StoryRank('Acolyte',0,'I · The Silent Torii','At the ruined shrine, a bell rings thirteen times without a hand to move it. A wounded fox carries the last spark of the Lantern Archive. Something in the fog is hunting her.','Earn 500 XP through real study to kindle the first lantern.','Hikari: If the bell rings again, do not answer it.'),
+  StoryRank('Fox Cub',500,'II · The Ember Trail','The first lantern returns two of Hikari’s lost tails. The forest shifts under the influence of the Hollow Regent, who offers a shortcut to the archive in exchange for your journal.','Earn 1,000 XP to reveal the route to the Mirror Library.','Hikari: A road that asks you to forget your purpose is a trap.'),
+  StoryRank('Kitsune',1000,'III · The Mirror Library','The recovered memories reveal that Hikari herself shattered the seal to save the archive from the Regent. Five tails awaken as you choose truth over comforting illusions.','Earn 1,500 XP; face difficult subjects and review mistakes along the way.','Hikari: I cannot undo what I did. But I can choose what I do next.'),
+  StoryRank('Shrine Guard',1500,'IV · The Trial of Bells','Seven tails ignite as the Keeper opens the battlefield of bells. The Regent tries to turn every past failure into a reason to surrender. The final two tails remain sealed.','Earn 2,000 XP to enter the Dawn Archive. Use mocks and focus as training, not punishment.','The Keeper: The final gate recognizes the will to return, not a flawless record.'),
+  StoryRank('Nine-Tails',2000,'V · The Dawn Archive','Hikari awakens as the nine-tailed guardian. Together you confront the Hollow Regent and restore the archive, but the real examination lies beyond its final door.','Continue training beyond the final gate. Daily quests and weekly trials remain available.','Hikari: Nine tails are not the end of strength. They are the promise to use it wisely.'),
+];
+const hikariForms = ['Ember Cub','Forest Scout','Mirror Mystic','Shrine Sentinel','Celestial Guardian'];
+const hikariTails = [1,3,5,7,9];
+const hikariPowers = ['Lantern Spark','Pathfinder Flame','Mirror Sight','Bellward Shield','Dawnfire'];
+int tailCount(int xp)=>hikariTails[rankIndex(xp)];
+/// Original fiction. Reading is independent of XP and cannot unlock ranks.
+const chapterScenes = <List<(String,String)>>[
+  [
+    ('Narrator','Midnight. You cross the ruined torii as the shrine bell rings thirteen times. No wind. No bell keeper. A line of black feathers leads into the fog.'),
+    ('Narrator','Something moves behind the gate. A tiny white fox stumbles out, clutching a glowing fragment in her mouth. The darkness behind her whispers your name.'),
+    ('Hikari','Do not answer it. The Hollow Regent steals the memories of those who follow his voice. I am Hikari. This fragment is all that remains of the archive.'),
+    ('Narrator','You shelter the wounded fox. Her single tail flickers like a candle. Four empty lanterns loom on the distant ridge, and the first is barely alive.'),
+    ('Hollow Regent','Give me the journal, traveler. I can offer you every answer without a single night of training.'),
+    ('Hikari','He cannot give you strength. Only you can build it. Let us light the first lantern with honest work. When I recover, I will show you the next path.'),
+  ],
+  [
+    ('Narrator','The first lantern roars awake. Hikari rises into a ring of embers. Two lost tails return, and her once-fragile form becomes a swift forest scout.'),
+    ('Hikari','I remember this trail! Stay close. The forest changes whenever we lose sight of the destination.'),
+    ('Narrator','The mist divides into a hundred paths. Every sign promises an easier route. Only the trail marked by your actual journal remains stable.'),
+    ('Hollow Regent','Why keep returning to these lessons? One bargain, and the gate will open.'),
+    ('Hikari','He fears your consistency. Every time you come back to the path, his forest loses its hold. Keep moving.'),
+    ('Narrator','The true path emerges. In its last puddle you see a reflection of Hikari with nine tails. She looks away before you can ask.'),
+  ],
+  [
+    ('Narrator','At the Mirror Library, three tails become five. Hikari sees the memories hidden in every reflection. One mirror shows the night the archive fell.'),
+    ('Archivist','The Regent could not break our seal. Someone opened it from within. Your companion knows who.'),
+    ('Hikari','It was me. He threatened to erase the students’ memories. I shattered the seal to hide their knowledge inside the lanterns. I lost my tails and forgot most of what happened.'),
+    ('Hollow Regent','See? Even your guide has failed. Why trust someone who made a mistake?'),
+    ('Narrator','You refuse his easy verdict. The journal contains your own errors, corrections and lessons. Imperfection has never meant the end of a journey.'),
+    ('Hikari','Then we will learn from mine, too. Take the mirror key. The trial of bells is waiting.'),
+  ],
+  [
+    ('Narrator','The third restored lantern erupts into gold. Seven tails unfold behind Hikari; ceremonial armor forms around her shoulders. A fortress of suspended bells rises out of the mist.'),
+    ('Keeper','Each bell holds a memory of a challenge. The Regent will try to convince you that failure makes every effort worthless. Listen to the evidence, not the fear.'),
+    ('Hollow Regent','Remember every wrong answer? Every broken plan? I can make you forget all of it.'),
+    ('Hikari','No. Those memories are part of what brought us here. We can correct a mistake without surrendering the person who made it.'),
+    ('Narrator','The bells ring together. Hikari shields the journal as the last seal cracks. Beyond it, the Regent guards the final lantern himself.'),
+    ('Keeper','Enter only when your journal holds 2,000 XP. Not because you must be perfect, but because every honest lesson has made the path real.'),
+  ],
+  [
+    ('Narrator','The last lantern ignites. Nine tails sweep the darkness away; Hikari stands in the form the mirrors foretold. Her dawnfire exposes the Hollow Regent’s empty throne.'),
+    ('Hollow Regent','If you reach the end, what will you become? What if all your training still ends in defeat?'),
+    ('Hikari','Strength is not a guarantee of victory. It is the ability to meet the next challenge without abandoning yourself.'),
+    ('Narrator','You open the journal. Its pages hold real lessons, not stolen answers. The archive awakens, and the Regent’s shadow dissolves into harmless feathers.'),
+    ('Hikari','My power returned because you kept learning. Now the last door leads to your world. Your real examination is a new journey, not a verdict on your worth.'),
+    ('Narrator','The guardian bows beside the restored torii. The five lanterns burn. Your journal has room for thousands more pages. The next dawn is yours.'),
+  ],
 ];
 int rankIndex(int xp){var index=0;for(var i=0;i<storyRanks.length;i++){if(xp>=storyRanks[i].threshold)index=i;}return index;}
 int _n(Map<String,dynamic> row,String key)=>(row[key] as num?)?.toInt()??0;
