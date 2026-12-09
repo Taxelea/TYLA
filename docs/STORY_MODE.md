@@ -31,3 +31,7 @@ Anime titles and characters belong to their respective rights holders; this fan-
 ## Compatibility
 
 Same package ID and SQLite workspace filename/schema version as V2. Story progress uses existing academic data, so existing records can count toward XP. Theme and motion settings are optional fields in the existing JSON workspace and backup format; old V2 backup files continue to work. If APK signing keys differ, export academic history first, uninstall old APK only after confirming backup, install V3, then restore. No release key is committed. Native reminder/allowlist/app-wise settings are not backed up by this feature.
+
+## V3.1 interface
+
+The Flutter UI adapts the neutral surfaces, semantic borders, clear type hierarchy and mobile tabs of Vercel Geist: https://vercel.com/geist/introduction ; https://vercel.com/geist/colors ; https://vercel.com/geist/typography ; https://vercel.com/geist/tabs . No Vercel hosting or web framework is used. The chapter reader presents four original opening dialogue scenes; other unlocked chapters have narrative, dialogue and trial pages. Readers can replay scenes without granting XP. Quests and badges retain existing calculations. No remote assets or fonts added. Reader page position is not persisted.

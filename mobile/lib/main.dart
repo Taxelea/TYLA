@@ -9,12 +9,29 @@ import 'reminders.dart';
 import 'story.dart';
 import 'story_ui.dart';
 
-const green=shrineRed, panel=Color(0xff1a1530), bg=Color(0xff100c1c);
+const green=shrineRed, panel=Color(0xff141414), bg=Color(0xff090909);
 final shrineTheme=ValueNotifier<ThemeMode>(ThemeMode.dark);
 void main(){WidgetsFlutterBinding.ensureInitialized();tzdata.initializeTimeZones();runApp(const Taxelea());}
+ThemeData inariTheme(Brightness brightness){
+  final dark=brightness==Brightness.dark;
+  final surface=dark?panel:Colors.white;
+  final background=dark?bg:const Color(0xfffafafa);
+  final border=dark?const Color(0xff303030):const Color(0xffe0e0e0);
+  final primary=dark?const Color(0xffededed):const Color(0xff171717);
+  final scheme=ColorScheme.fromSeed(seedColor:shrineRed,brightness:brightness,surface:surface).copyWith(primary:primary,onPrimary:dark?Colors.black:Colors.white,onSurface:primary,onSurfaceVariant:dark?const Color(0xffa1a1a1):const Color(0xff626262),outline:border,outlineVariant:border,surfaceContainerHighest:dark?const Color(0xff202020):const Color(0xffeeeeee));
+  final base=ThemeData(useMaterial3:true,brightness:brightness,colorScheme:scheme,scaffoldBackgroundColor:background);
+  return base.copyWith(
+    textTheme:base.textTheme.copyWith(headlineSmall:base.textTheme.headlineSmall?.copyWith(letterSpacing:-.6,fontWeight:FontWeight.w600),titleLarge:base.textTheme.titleLarge?.copyWith(letterSpacing:-.35,fontWeight:FontWeight.w600),bodyMedium:base.textTheme.bodyMedium?.copyWith(height:1.45)),
+    appBarTheme:AppBarTheme(backgroundColor:background,foregroundColor:primary,elevation:0,scrolledUnderElevation:0,centerTitle:false),
+    cardTheme:CardThemeData(color:surface,elevation:0,margin:const EdgeInsets.symmetric(vertical:5),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(12),side:BorderSide(color:border))),
+    inputDecorationTheme:InputDecorationTheme(border:OutlineInputBorder(borderRadius:BorderRadius.circular(10),borderSide:BorderSide(color:border)),enabledBorder:OutlineInputBorder(borderRadius:BorderRadius.circular(10),borderSide:BorderSide(color:border))),
+    filledButtonTheme:FilledButtonThemeData(style:FilledButton.styleFrom(minimumSize:const Size(0,48),shape:RoundedRectangleBorder(borderRadius:BorderRadius.circular(9)))),
+    navigationBarTheme:NavigationBarThemeData(backgroundColor:surface,indicatorColor:dark?const Color(0xff303030):const Color(0xffe9e9e9),height:68,elevation:0)
+  );
+}
 class Taxelea extends StatelessWidget {
   const Taxelea({super.key});
-  @override Widget build(BuildContext context)=>ValueListenableBuilder<ThemeMode>(valueListenable:shrineTheme,builder:(context,mode,_)=>MaterialApp(debugShowCheckedModeBanner:false,title:'TAXELEA',themeMode:mode,theme:ThemeData(useMaterial3:true,brightness:Brightness.light,scaffoldBackgroundColor:const Color(0xfffbf4ee),colorScheme:ColorScheme.fromSeed(seedColor:const Color(0xffc73636),surface:Colors.white),inputDecorationTheme:const InputDecorationTheme(border:OutlineInputBorder())),darkTheme:ThemeData(useMaterial3:true,brightness:Brightness.dark,scaffoldBackgroundColor:bg,colorScheme:ColorScheme.fromSeed(seedColor:shrineRed,brightness:Brightness.dark,surface:panel),inputDecorationTheme:const InputDecorationTheme(border:OutlineInputBorder())),home:const Shell()));
+  @override Widget build(BuildContext context)=>ValueListenableBuilder<ThemeMode>(valueListenable:shrineTheme,builder:(context,mode,_)=>MaterialApp(debugShowCheckedModeBanner:false,title:'TAXELEA',themeMode:mode,theme:inariTheme(Brightness.light),darkTheme:inariTheme(Brightness.dark),home:const Shell()));
 }
 class Shell extends StatefulWidget {const Shell({super.key});@override State<Shell> createState()=>_ShellState();}
 class _ShellState extends State<Shell> with WidgetsBindingObserver {
