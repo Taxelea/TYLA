@@ -18,15 +18,29 @@ int rankIndex(int xp){var index=0;for(var i=0;i<storyRanks.length;i++){if(xp>=st
 int _n(Map<String,dynamic> row,String key)=>(row[key] as num?)?.toInt()??0;
 int _limit(int n,int max)=>n.clamp(0,max).toInt();
 
-/// Original motivational lines are explicitly marked; two brief published
-/// quotations are attributed separately in the UI and in docs/STORY_MODE.md.
+/// Brief attributed translations and explicitly original dialogue.
+/// Reflections are TAXELEA's interpretation, not additional canon dialogue.
+const kamogawaWisdom = ('Not everyone who works hard is rewarded. However, all those who succeed have worked hard!','Genji Kamogawa · Hajime no Ippo · Round 378 (translation)');
+const ippoWisdom = ('What does it feel like to be strong?','Ippo Makunouchi · Hajime no Ippo · central question (publisher wording)');
+const blackbeardWisdom = ("People's dreams are never over!",'Marshall D. Teach (Blackbeard) · One Piece · Ch. 225');
+const kaidoWisdom = ('Only Haki can transcend all!','Kaido · One Piece · Ch. 1047 (translation variant)');
+const jinbeWisdom = ('Remember what you still have.','Jinbe · One Piece · Ch. 590');
+const zoroWisdom = ("Scars on the back are a swordsman's shame.",'Roronoa Zoro · One Piece · Ch. 51 / Ep. 24');
+const wisdomReflections = <String,String>{
+  'Genji Kamogawa · Hajime no Ippo · Round 378 (translation)':'Effort does not promise a rank, but mastery cannot be built without it. Study deliberately, review errors and rest enough to return stronger.',
+  'Ippo Makunouchi · Hajime no Ippo · central question (publisher wording)':'Is strength a score, a streak, or the ability to face your limits and learn? Let the answer grow with your training.',
+  'Marshall D. Teach (Blackbeard) · One Piece · Ch. 225':'A dream can survive ridicule and setbacks. Keep your ambition, without mistaking the character’s methods for virtues.',
+  'Kaido · One Piece · Ch. 1047 (translation variant)':'In the story, Haki expresses willpower. In study, tools and talent help, but disciplined practice is what makes them useful.',
+  'Jinbe · One Piece · Ch. 590':'After a disappointing mock, remember the knowledge, time and opportunities you still possess. Use them to rebuild.',
+  'Roronoa Zoro · One Piece · Ch. 51 / Ep. 24':'Face the difficult topic instead of avoiding it. Acknowledging weakness takes courage; rest and asking for help are not failures.',
+};
 const dailyWisdom = <(String,String)>[
-  ('All those who succeed have worked hard.','Genji Kamogawa · Hajime no Ippo (translation)'),
-  ("I'm gonna be King of the Pirates!!!!",'Monkey D. Luffy · One Piece'),
-  ('The bell rings for those who show up, not those who only dream.','Original · Boxing training'),
-  ('Chart your own sea; a single page is a nautical mile.','Original · Adventure'),
-  ('A missed punch is information. Adjust your stance and try again.','Original · Boxing training'),
-  ('Your next answer matters more than your last mistake.','Original · Inari story'),
+  kamogawaWisdom,
+  ippoWisdom,
+  blackbeardWisdom,
+  kaidoWisdom,
+  jinbeWisdom,
+  zoroWisdom,
   ('A crew becomes strong by keeping its promises to one another. Keep yours to yourself.','Original · Adventure'),
   ('Small drills build the strength that big moments demand.','Original · Training arc'),
   ('There is no shortcut through a mountain; there is only the next step.','Original · Training arc'),
@@ -73,17 +87,17 @@ Map<String,dynamic> storyProgress({required List<Map<String,dynamic>> days,requi
   final questionTarget=math.max(0,goal.containsKey('targetQuestions')?_n(goal,'targetQuestions'):_n(daily,'plannedSlots')>0?_n(daily,'plannedQuestions'):50);
   final focusTarget=math.max(0,goal.containsKey('targetMinutes')?_n(goal,'targetMinutes'):_n(daily,'plannedSlots')>0?_n(daily,'plannedMinutes'):25);
   final badges=<Map<String,dynamic>>[];
-  void badge(String id,String title,String detail,bool earned,String message,{String source='Original · Inari story'}){badges.add({'id':id,'title':title,'detail':detail,'earned':earned,'message':message,'source':source});}
-  badge('first','First Flame','Record your first measured focus minute',focus>=60000,dailyWisdom[0].$1,source:dailyWisdom[0].$2);
-  badge('7day','Seven Lanterns','7-day longest streak',longest>=7,'Seven dawns, seven promises kept.');
+  void badge(String id,String title,String detail,bool earned,String message,{String source='Original · Inari story'}){badges.add({'id':id,'title':title,'detail':detail,'earned':earned,'message':message,'source':source,'reflection':wisdomReflections[source]??''});}
+  badge('first','First Flame','Record your first measured focus minute',focus>=60000,ippoWisdom.$1,source:ippoWisdom.$2);
+  badge('7day','Seven Lanterns','7-day longest streak',longest>=7,kamogawaWisdom.$1,source:kamogawaWisdom.$2);
   badge('30day','Moon Guardian','30-day longest streak',longest>=30,'The moon has crossed the shrine; you kept returning.');
   badge('1000q','Thousand Scrolls','1,000 questions attempted',questions>=1000,'A thousand small lessons have become a library.');
-  badge('100h','Iron Focus','100 measured focus hours',focus>=360000000,'Round after round, your patience became strength.');
-  badge('mock150','The Bell Ringer','Tier I mock score of 150+',bestTierI>=15000,'The bell rings because your training has evidence.');
-  badge('10mock','Trial Veteran','10 mock tests logged',mockCount>=10,dailyWisdom[1].$1,source:dailyWisdom[1].$2);
-  badge('review10','Mirror Keeper','Review 10 mistakes',reviewed>=10,'The mirror now holds knowledge instead of doubt.');
+  badge('100h','Iron Focus','100 measured focus hours',focus>=360000000,kaidoWisdom.$1,source:kaidoWisdom.$2);
+  badge('mock150','The Bell Ringer','Tier I mock score of 150+',bestTierI>=15000,kamogawaWisdom.$1,source:kamogawaWisdom.$2);
+  badge('10mock','Trial Veteran','10 mock tests logged',mockCount>=10,zoroWisdom.$1,source:zoroWisdom.$2);
+  badge('review10','Mirror Keeper','Review 10 mistakes',reviewed>=10,jinbeWisdom.$1,source:jinbeWisdom.$2);
   badge('50tasks','Ritual Keeper','Complete 50 timetable occurrences',completed>=50,'The shrine remembers each completed ritual.');
-  badge('nine','Nine-Tails','Reach 2,000 XP',xp>=2000,storyRanks.last.voice);
+  badge('nine','Nine-Tails','Reach 2,000 XP',xp>=2000,blackbeardWisdom.$1,source:blackbeardWisdom.$2);
   final quote=wisdomFor(today);
-  return {'xp':xp,'coins':xp~/5,'rank':rankIndex(xp),'currentStreak':current,'badges':badges,'quote':quote.$1,'quoteSource':quote.$2,'date':today,'quests':[{'title':'Question scrolls','value':_n(t,'questionsAttempted'),'target':questionTarget,'unit':'questions'},{'title':'Focus ritual','value':todayMinutes,'target':focusTarget,'unit':'min'},{'title':'Daily timetable','value':_n(daily,'completedSlots'),'target':_n(daily,'plannedSlots'),'unit':'sessions'}], 'weekly':[{'title':'Focus endurance','value':weekMinutes,'target':150,'unit':'min'},{'title':'Scroll collection','value':weekQuestions,'target':250,'unit':'questions'},{'title':'Mock trial','value':weekMocks,'target':1,'unit':'mock'}]};
+  return {'xp':xp,'coins':xp~/5,'rank':rankIndex(xp),'currentStreak':current,'badges':badges,'quote':quote.$1,'quoteSource':quote.$2,'quoteReflection':wisdomReflections[quote.$2]??'','date':today,'quests':[{'title':'Question scrolls','value':_n(t,'questionsAttempted'),'target':questionTarget,'unit':'questions'},{'title':'Focus ritual','value':todayMinutes,'target':focusTarget,'unit':'min'},{'title':'Daily timetable','value':_n(daily,'completedSlots'),'target':_n(daily,'plannedSlots'),'unit':'sessions'}], 'weekly':[{'title':'Focus endurance','value':weekMinutes,'target':150,'unit':'min'},{'title':'Scroll collection','value':weekQuestions,'target':250,'unit':'questions'},{'title':'Mock trial','value':weekMocks,'target':1,'unit':'mock'}]};
 }

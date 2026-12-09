@@ -16,9 +16,15 @@ Ten achievement criteria: first measured minute, 7/30-day longest streak, 1000 q
 
 ## Wisdom sources and attribution
 
-31 offline daily entries rotate by IST calendar date, including two brief attributable excerpts. All other entries are original anime-inspired motivational writing (not actual anime dialogue). Achievement messages use the same attributed excerpts for First Flame and Trial Veteran, and original Inari dialogue otherwise.
-- Genji Kamogawa, Hajime no Ippo (English translation excerpt), Round 378: https://ippo.fandom.com/wiki/Chapter_378 ; translation context https://discover.run-digital.com/quartz/en/people/morikawa/
-- Monkey D. Luffy, One Piece: https://the-one-piece.net/en/ (official anime site).
+31 offline daily entries rotate by IST calendar date. Six are short attributed translations or publisher wording; the remainder are original motivational lines. Each attributed entry has a separate original study reflection, also displayed on its linked achievements. English translations differ by edition.
+- Genji Kamogawa, Hajime no Ippo, Round 378: complete two-part thought about effort and uncertain reward. https://ippo.fandom.com/wiki/Chapter_378 ; https://ippo.fandom.com/wiki/Episode_20_%28Season_2%29
+- Ippo Makunouchi, Hajime no Ippo, recurring central question; wording from Kodansha's series description: https://kmanga.kodansha.com/title/10071/episode/347587
+- Marshall D. Teach (Blackbeard), One Piece, Ch. 225: publisher's English wording: https://mangaart.jp/works/OP_TP_010
+- Kaido, One Piece, Ch. 1047: English translation variant, not claimed to be official VIZ wording: https://captainmentertainment.com/2022/04/25/one-piece-chapter-1047-review/ ; chapter context https://onepiece.fandom.com/wiki/Chapter_1047
+- Jinbe, One Piece, Ch. 590: publisher's English wording: https://mangaart.jp/works/OP_TP_012
+- Roronoa Zoro, One Piece, Ch. 51 / Ep. 24: https://www.crunchyroll.com/pl/news/features/2025/5/12/one-piece-quotes
+
+Achievement links: First Flame — Ippo; Seven Lanterns and Bell Ringer — Kamogawa; Iron Focus — Kaido; Trial Veteran — Zoro; Mirror Keeper — Jinbe; Nine-Tails — Blackbeard. Other messages are original. The interpretation of a villain's line is not an endorsement of their actions. Daily wisdom remains in-app, not a separate notification.
 
 Anime titles and characters belong to their respective rights holders; this fan-inspired study app is unofficial. Do not copy anime imagery or soundtrack into the project. The official TAXELEA logo is created by Taxelea; companion art and source code are AI-generated for the owner.
 
